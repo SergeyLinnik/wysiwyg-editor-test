@@ -1,7 +1,7 @@
 """
 Тест для WYSIWYG Editor (локальная версия с iframe)
 Задача: переключиться в iframe, очистить поле, ввести текст,
-изменить начертание, проверить, что текст не изменился (содержимое то же).
+изменить начертание, проверить, что текст не изменился.
 """
 
 import os
@@ -41,7 +41,6 @@ def clear_editor(driver: webdriver.Chrome) -> None:
         EC.presence_of_element_located((By.ID, "editor-body"))
     )
     body.clear()
-    # Дополнительная очистка через JavaScript
     driver.execute_script("arguments[0].innerHTML = '';", body)
     driver.execute_script("arguments[0].textContent = '';", body)
     time.sleep(0.3)
@@ -93,70 +92,64 @@ def test_wysiwyg_editor() -> None:
     Основной тест: взаимодействие с iframe, ввод текста, изменение начертания
     """
     driver = setup_driver()
-    
+
     try:
         print("=" * 50)
         print("ТЕСТ: WYSIWYG EDITOR (ЛОКАЛЬНЫЙ)")
         print("=" * 50)
-        
+
         # 1. Открыть локальную страницу с iframe
         print("\n1. Открытие страницы с редактором")
         html_path = os.path.abspath("editor.html")
         driver.get(f"file://{html_path}")
         print("   Страница загружена")
-        
+
         # 2. Переключиться в iframe
         print("\n2. Переключение в iframe редактора")
         switch_to_editor_iframe(driver)
         print("   Переключение выполнено")
-        
+
         # 3. Очистить поле
         print("\n3. Очистка текстового поля")
         clear_editor(driver)
         print("   Поле очищено")
-        
+
         # 4. Ввести новый текст
         print("\n4. Ввод нового текста")
         test_text = "Hello from Selenium!"
         enter_text(driver, test_text)
         print(f"   Введено: '{test_text}'")
-        
+
         # 5. Проверить, что текст введён
         entered_text = get_editor_text(driver)
         print(f"   Текст в редакторе: '{entered_text}'")
         assert entered_text == test_text, \
             f"Ошибка: ожидалось '{test_text}', получено '{entered_text}'"
         print("   Проверка: текст введён корректно")
-        
+
         # 6. Изменить начертание (жирный)
         print("\n5. Изменение начертания (жирный шрифт)")
         click_bold_button(driver)
         print("   Кнопка Bold нажата")
-        
+
         # 7. Изменить начертание (курсив)
         print("\n6. Изменение начертания (курсив)")
         click_italic_button(driver)
         print("   Кнопка Italic нажата")
-        
-        # 8. Проверить, что текст остался тем же (содержимое не изменилось)
+
+        # 8. Проверить, что текст остался тем же
         print("\n7. Проверка, что текст не изменился")
         final_text = get_editor_text(driver)
         print(f"   Текст после изменений: '{final_text}'")
-        
+
         assert final_text == test_text, \
             f"Ошибка: текст изменился! Было '{test_text}', стало '{final_text}'"
         print("   Проверка: текст не изменился (содержимое то же)")
-        
+
         print("\n" + "=" * 50)
         print("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО")
         print("=" * 50)
-        
-    except AssertionError as e:
-        print(f"\nОШИБКА: {e}")
-        raise
-    except Exception as e:
-        print(f"\nОШИБКА: {e}")
-        raise
+
     finally:
         driver.quit()
         print("\nБраузер закрыт")
