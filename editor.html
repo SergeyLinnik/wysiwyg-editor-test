@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WYSIWYG Editor Test</title>
+    <style>
+        iframe {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #ccc;
+        }
+        button {
+            margin: 5px;
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        .toolbar {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>WYSIWYG Editor Test</h1>
+    
+    <div class="toolbar">
+        <button id="bold-btn" onclick="formatDocument('bold')"><b>Bold</b></button>
+        <button id="italic-btn" onclick="formatDocument('italic')"><i>Italic</i></button>
+        <button id="underline-btn" onclick="formatDocument('underline')"><u>Underline</u></button>
+    </div>
+    
+    <iframe id="editor" srcdoc='
+        <html>
+        <head>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 10px;
+                    margin: 0;
+                }
+            </style>
+        </head>
+        <body contenteditable="true" id="editor-body">
+            Initial text
+        </body>
+        </html>
+    '></iframe>
+    
+    <p><strong>Current text:</strong> <span id="text-display">Initial text</span></p>
+    
+    <script>
+        var iframe = document.getElementById('editor');
+        var iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+        var editorBody = iframeDoc.getElementById('editor-body');
+        var textDisplay = document.getElementById('text-display');
+        
+        function updateTextDisplay() {
+            textDisplay.textContent = editorBody.textContent;
+        }
+        
+        editorBody.addEventListener('input', updateTextDisplay);
+        
+        function formatDocument(command) {
+            iframe.contentWindow.document.execCommand(command, false, null);
+            editorBody.focus();
+            updateTextDisplay();
+        }
+        
+        updateTextDisplay();
+    </script>
+</body>
+</html>
